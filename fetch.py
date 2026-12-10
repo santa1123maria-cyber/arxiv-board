@@ -164,31 +164,79 @@ def update_daily():
         save_json("daily.json", res)
 
 
-def update_random():
+def api_query(params):
+    time.sleep(3.2)                          # arXiv の利用ルール：3秒以上あける
+    return http_get("https://export.arxiv.org/api/query?" + urllib.parse.urlencode(params))
+
+
+def month_query(y, m):
     query = " OR ".join(f"cat:{c}" for c in CATS)
+    last = [31, 29 if y % 4 == 0 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+    return f"({query}) AND submittedDate:[{y}{m:02d}010000 TO {y}{m:02d}{last}2359]"
+
+
+def total_results(xml_bytes):
+    for el in ET.fromstring(xml_bytes).iter():
+        if _local(el.tag) == "totalResults":
+            return int(el.text or 0)
+    raise ValueError("totalResults がありません")
+
+
+def update_month_counts():
+    """各月の論文数を数える。過去の月はほぼ変わらないので保存しておき、
+    まだ数えていない月と直近3か月だけ数え直す（初回だけ20分ほどかかる）"""
+    key = "+".join(CATS)
+    saved = load_json("month_counts.json") or {}
+    counts = saved.get(key, {})
     now = time.gmtime()
     months = [(y, m) for y in range(RANDOM_FROM_YEAR, now.tm_year + 1) for m in range(1, 13)
               if (y, m) < (now.tm_year, now.tm_mon)]
+    recent = set(months[-3:])
+    for y, m in months:
+        k = f"{y}-{m:02d}"
+        if k in counts and (y, m) not in recent:
+            continue
+        try:
+            counts[k] = total_results(api_query({"search_query": month_query(y, m), "max_results": 1}))
+        except Exception as e:  # noqa: BLE001
+            print("count: 取得失敗", k, e)
+    saved[key] = counts
+    save_json("month_counts.json", saved)
+    return counts
+
+
+def update_random():
+    """数論の全論文の中から、どの論文も同じ確率になるように選ぶ。
+    論文数に比例して月を選び、その月の何番目かを一様に選んで1本ずつ取ってくる"""
+    counts = {k: v for k, v in update_month_counts().items() if v > 0}
+    if not counts:
+        print("random: 月ごとの件数が取れなかったので前回分を残します")
+        return
+    keys = list(counts)
+    weights = [counts[k] for k in keys]
+    total = sum(weights)
+    print(f"random: 母集団 {total}件（{len(keys)}か月）")
     picked, seen = [], set()
-    for _ in range(RANDOM_POOL // 5 * 2):
+    for _ in range(RANDOM_POOL * 2):
         if len(picked) >= RANDOM_POOL:
             break
-        y, m = random.choice(months)
-        last = [31, 29 if y % 4 == 0 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
-        q = f"({query}) AND submittedDate:[{y}{m:02d}010000 TO {y}{m:02d}{last}2359]"
-        url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({"search_query": q, "max_results": 200})
-        time.sleep(3.2)                      # arXiv の利用ルール：3秒以上あける
+        k = random.choices(keys, weights=weights)[0]
+        y, m = map(int, k.split("-"))
+        offset = random.randrange(counts[k])
         try:
-            papers = parse_api(http_get(url))
+            papers = parse_api(api_query({
+                "search_query": month_query(y, m),
+                "sortBy": "submittedDate", "sortOrder": "ascending",
+                "start": offset, "max_results": 1,
+            }))
         except Exception as e:  # noqa: BLE001
-            print("random: 取得失敗", y, m, e)
+            print("random: 取得失敗", k, offset, e)
             continue
-        papers = [p for p in papers if p["id"] and p["id"] not in seen]
-        for p in random.sample(papers, min(5, len(papers))):
-            seen.add(p["id"])
-            picked.append(p)
+        for p in papers:
+            if p["id"] and p["id"] not in seen:
+                seen.add(p["id"])
+                picked.append(p)
     if len(picked) >= 50:
-        random.shuffle(picked)
         save_json("random.json", {"cats": CATS, "papers": picked,
                                   "fetched": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         print(f"random: {len(picked)}件")
