@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arXiv 新着ボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* 方針：夜の書斎の学術誌。インクのような紺黒の地に生成り色の活字、差し色は arXiv の赤だけ */
+:root{--ink:#0d1117;--ink2:#131a24;--paper:#ece4d4;--dim:#9a9384;--faint:#5d5a52;--rule:rgba(236,228,212,.13);
+  --red:#b31b1b;--redl:#e0605a;--sage:#8fb39a;--sky:#8fa9c9;--sand:#c8b48c;--plum:#b39ccf;
+  --serif:"EB Garamond","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--jp:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --mono:"IBM Plex Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;color:var(--paper);font-family:var(--serif);
+  background:radial-gradient(1200px 700px at 85% -10%,#1b2433 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#191f2b 0%,transparent 55%),var(--ink)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+<style>
+#wrap{height:100vh;display:flex;flex-direction:column;padding:34px 64px 0;transition:transform 2s ease}
+header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px 30px;padding-bottom:16px}
+.mast{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
+.mast h1{font-weight:500;font-size:clamp(40px,3.6vw,60px);letter-spacing:-.01em;line-height:1}
+.mast h1 span{color:var(--redl);font-family:var(--jp);font-weight:500;font-size:.62em;letter-spacing:.12em;margin-left:.25em}
+.mast h1{border-left:6px solid var(--red);padding-left:20px}
+#cats{font-family:var(--mono);font-size:15px;color:var(--redl);letter-spacing:.06em;border:1px solid rgba(224,96,90,.45);padding:2px 10px;border-radius:2px}
+#day{font-family:var(--jp);font-size:20px;color:var(--dim);letter-spacing:.05em}
+#day.stale{color:var(--sand)}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.modes{display:flex;gap:26px}
+.mode{background:none;border:none;color:var(--faint);font-family:var(--jp);font-size:17px;letter-spacing:.2em;cursor:pointer;padding:2px 0;border-bottom:1px solid transparent;transition:color .4s}
+.mode.on{color:var(--paper);border-bottom:2px solid var(--red)}
+.mode:hover{color:var(--paper)}
+.meta{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.04em}
+.chips{display:flex;gap:6px}
+.chip{background:none;border:1px solid var(--rule);color:var(--faint);font-family:var(--jp);font-size:13px;padding:2px 10px;border-radius:2px;cursor:pointer;transition:all .3s}
+.chip span{font-family:var(--mono);margin-left:4px}
+.chip.on{border-color:rgba(224,96,90,.55)}
+.chip.on{color:var(--paper);border-color:rgba(236,228,212,.35)}
+#gear{background:none;border:none;color:var(--faint);font-size:16px;cursor:pointer}
+#gear:hover{color:var(--redl)}
+#catform{display:none;gap:8px;margin:0 0 12px}
+#catform.show{display:flex}
+#catform input{width:340px;background:transparent;border:none;border-bottom:1px solid var(--rule);color:var(--paper);font-family:var(--mono);font-size:15px;padding:6px 2px;outline:none}
+#catform button{background:none;border:1px solid var(--rule);color:var(--paper);font-family:var(--jp);padding:4px 14px;cursor:pointer}
+.rulebar{position:relative;height:1px;background:var(--rule)}
+#progress{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--red);transition:width .3s linear}
+</style>
+<header>
+  <div class="mast">
+    <h1>arXiv<span>新着ボード</span></h1><span id="cats"></span><span id="day"></span>
+  </div>
+  <div class="right">
+    <div class="modes"><button class="mode" data-m="daily">本日の新着</button><button class="mode" data-m="random">ランダム50件</button></div>
+    <div class="meta">
+      <div class="chips" id="chips">
+        <button class="chip" data-t="new">新規<span></span></button>
+        <button class="chip" data-t="cross">クロス<span></span></button>
+        <button class="chip" data-t="replace">改訂<span></span></button>
+      </div>
+      <span id="next"></span><span id="status">読み込み中…</span>
+    </div>
+  </div>
+</header>
+<div class="rulebar"><div id="progress"></div></div>
+
+<style>
+#list{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none;transition:opacity .9s ease;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 40px,#000 calc(100% - 90px),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 40px,#000 calc(100% - 90px),transparent 100%)}
+#list::-webkit-scrollbar{display:none}
+#list.fade{opacity:0}
+.sec{display:flex;align-items:center;gap:18px;font-family:var(--jp);font-size:14px;letter-spacing:.35em;color:var(--dim);padding:46px 0 6px}
+.sec::after{content:"";flex:1;height:1px;background:var(--rule)}
+.sec b{font-family:var(--mono);font-weight:400;letter-spacing:0;color:var(--faint)}
+.pp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0 34px;padding:34px 0 36px;border-bottom:1px solid var(--rule);max-width:1500px}
+.num{font-family:var(--serif);font-size:64px;line-height:.9;color:rgba(236,228,212,.16);text-align:right;font-variant-numeric:oldstyle-nums}
+.tags{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--faint);letter-spacing:.04em;margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;gap:7px}
+.tag.kind{font-family:var(--jp);letter-spacing:.2em;color:var(--dim)}
+.tag.kind::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.new{color:var(--sage)}.tag.cross{color:var(--sky)}.tag.rep{color:var(--sand)}.tag.rnd{color:var(--plum)}
+.tag.yr{color:var(--paper)}
+.pp a.t{display:block;color:var(--paper);text-decoration:none;font-weight:500;font-size:clamp(26px,2.15vw,38px);line-height:1.25;letter-spacing:-.005em;text-wrap:balance;transition:color .3s}
+.pp a.t:hover{color:var(--redl)}
+.au{font-style:italic;font-size:21px;color:var(--dim);margin-top:10px}
+.ab{font-size:19px;line-height:1.65;color:rgba(236,228,212,.66);margin-top:14px;max-width:72ch;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto}
+.pp a.pdf{margin-left:auto;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:#fff;text-decoration:none;background:var(--red);border:1px solid var(--red);padding:3px 12px;border-radius:2px;transition:background .3s}
+.pp a.pdf:hover{background:#cf2a24}
+.msg{font-family:var(--jp);color:var(--dim);font-size:19px;padding:60px 0;line-height:1.9}
+.msg small{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.pp .katex{font-size:1em}
+</style>
+<div id="list"><div class="msg">読み込み中…</div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+const REFRESH = 30*60*1000;           // 新着は30分ごとに確認
+const SHORT_LIST_MS = 90*1000;        // 画面に収まる短い一覧は90秒で切り替え
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const ok = s => /^[A-Za-z\-]+(\.[A-Za-z\-]+)?$/.test(s);
+const WD = ["日","月","火","水","木","金","土"];
+const ls = { get(k,d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } },
+             set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+let cats = [];
+let show = ls.get("arxivboard.show", {new:true, cross:true, replace:false});
+let daily = null, rnd = null, pool = null, lastKey = "", mode = "daily", modeStart = Date.now(), switching = false;
+let recent = ls.get("arxivboard.recent", []);   // 最近ランダムで出した論文（なるべく重ならないように）
+
+function showCats(){ $("cats").textContent = cats.join(" / "); }
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  show[b.dataset.t] = !show[b.dataset.t]; ls.set("arxivboard.show", show); if(mode === "daily") render(true);
+});
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => { if(b.dataset.m !== mode) setMode(b.dataset.m); });
+
+const kind = t => t.startsWith("replace") ? "replace" : (t === "cross" ? "cross" : "new");
+const LABEL = {new:["新規","new"], cross:["クロスリスト","cross"], replace:["改訂","rep"], random:["ランダム","rnd"]};
+const SEC = {new:"新　規", cross:"クロスリスト", replace:"改　訂"};
+
+function card(p, k, i){
+  const el = document.createElement("div"); el.className = "pp";
+  const num = document.createElement("div"); num.className = "num"; num.textContent = String(i).padStart(2,"0");
+  const body = document.createElement("div");
+  const tags = document.createElement("div"); tags.className = "tags";
+  const addTag = (txt, cls) => { const s = document.createElement("span"); s.className = "tag " + (cls||""); s.textContent = txt; tags.append(s); };
+  addTag(LABEL[k][0], "kind " + LABEL[k][1]);
+  if(p.year) addTag(p.year + "年", "yr");
+  if(p.cats && p.cats[0]) addTag(p.cats[0]);
+  if(p.id) addTag(p.id);
+  if(/^https:\/\/arxiv\.org\//.test(p.pdf)){
+    const a = document.createElement("a"); a.className = "pdf"; a.textContent = "PDFを開く";
+    a.href = p.pdf; a.target = "_blank"; a.rel = "noopener"; tags.append(a);
+  }
+  const t = document.createElement("a"); t.className = "t"; t.textContent = p.title; t.target = "_blank"; t.rel = "noopener";
+  if(/^https:\/\/arxiv\.org\//.test(p.link)) t.href = p.link;
+  const au = document.createElement("div"); au.className = "au";
+  const names = p.authors.split(/,\s*/).filter(Boolean);
+  au.textContent = names.length > 5 ? names.slice(0,5).join(", ") + ` ほか${names.length-5}名` : p.authors;
+  const ab = document.createElement("div"); ab.className = "ab"; ab.textContent = p.abstract;
+  body.append(tags, t, au, ab); el.append(num, body); return el;
+}
+
+function render(keepTop){
+  document.querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+  $("chips").style.display = mode === "daily" ? "" : "none";
+  $("next").textContent = mode === "daily" ? "次：ランダム50件" : "次：本日の新着";
+  const list = $("list"); list.innerHTML = "";
+  let n = 0;
+  if(mode === "daily"){
+    if(!daily){ list.innerHTML = `<div class="msg">読み込み中…</div>`; $("day").textContent = ""; return; }
+    const groups = {new:[], cross:[], replace:[]};
+    daily.papers.forEach(p => groups[kind(p.type)].push(p));
+    document.querySelectorAll(".chip").forEach(b => {
+      b.classList.toggle("on", !!show[b.dataset.t]);
+      b.querySelector("span").textContent = groups[b.dataset.t].length;
+    });
+    if(daily.date){
+      const d = new Date(daily.date + "T12:00:00");
+      $("day").textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）公開分` + (daily.stale ? "・本日の公開はまだありません" : "");
+      $("day").className = daily.stale ? "stale" : "";
+    }
+    for(const k of ["new","cross","replace"]){
+      if(!show[k] || !groups[k].length) continue;
+      const h = document.createElement("div"); h.className = "sec"; h.textContent = SEC[k];
+      const c = document.createElement("b"); c.textContent = groups[k].length; h.append(c); list.append(h);
+      for(const p of groups[k]){ n++; list.append(card(p, k, n)); }
+    }
+    if(!n) list.innerHTML = `<div class="msg">表示する論文がありません。上の「新規／クロスリスト／改訂」で表示する種類を選んでください。</div>`;
+  }else{
+    $("day").className = "";
+    $("day").textContent = rnd ? `過去の論文からランダムに${rnd.papers.length}件` : "";
+    if(!rnd){ list.innerHTML = `<div class="msg">読み込み中…</div>`; return; }
+    for(const p of rnd.papers){ n++; list.append(card(p, "random", n)); }
+  }
+  if(window.renderMathInElement){
+    try{ renderMathInElement(list, {delimiters:[{left:"$$",right:"$$",display:false},{left:"$",right:"$",display:false}], throwOnError:false}); }catch(e){}
+  }
+  if(!keepTop) list.scrollTop = 0;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function getJSON(name){
+  const r = await fetch(`data/${name}?t=${Date.now()}`, {cache:"no-store"});
+  if(!r.ok) throw new Error(`${name}: ${r.status}`);
+  return r.json();
+}
+
+function pickRandom(){
+  const ps = pool.papers, seen = new Set(recent);
+  let cand = ps.filter(p => !seen.has(p.id));
+  if(cand.length < 50){ recent = []; cand = ps.slice(); }
+  for(let i = cand.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+  const out = cand.slice(0, 50);
+  recent = recent.concat(out.map(p => p.id)).slice(-Math.max(0, ps.length - 50));
+  ls.set("arxivboard.recent", recent);
+  return {papers: out};
+}
+
+async function setMode(m){
+  if(switching) return; switching = true;
+  $("list").classList.add("fade"); await sleep(900);
+  if(m === "random"){
+    try{
+      if(!pool) pool = await getJSON("random.json");
+      if(!pool.papers || !pool.papers.length) throw new Error("ランダムのデータがまだありません");
+      rnd = pickRandom();                       // 毎回ちがう50件
+      mode = "random";
+    }catch(e){
+      $("status").textContent = `ランダム取得失敗 ${hm(new Date())}`;
+      mode = "daily";
+    }
+  }else{
+    mode = "daily";
+  }
+  modeStart = Date.now(); pauseUntil = Date.now() + 8000;
+  render(false);
+  $("list").classList.remove("fade");
+  switching = false;
+}
+
+async function load(){
+  try{
+    const nd = await getJSON("daily.json");
+    cats = nd.cats || cats; showCats();
+    const key = nd.date + "|" + nd.papers.length + "|" + nd.stale;
+    const changed = key !== lastKey; lastKey = key; daily = nd;
+    if(changed && mode === "daily") render(false);
+    $("status").textContent = `確認 ${hm(new Date())}`;
+  }catch(e){
+    $("status").textContent = `取得失敗 ${hm(new Date())}`;
+    if(!daily && mode === "daily") $("list").innerHTML = `<div class="msg">データを読み込めませんでした。<br>GitHub Actions の初回実行が終わっているか確認してください。30分後に自動で再試行します。<br><small>${String(e.message||e).replace(/[&<>]/g,"")}</small></div>`;
+  }
+  try{ pool = await getJSON("random.json"); }catch(e){}
+}
+
+// ゆっくり自動スクロール。最後まで行ったら「新着」と「ランダム50」を切り替える
+let hover = false, pauseUntil = Date.now() + 8000;
+$("list").onmouseenter = () => hover = true;
+$("list").onmouseleave = () => hover = false;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  setInterval(() => {
+    const l = $("list");
+    if(hover || switching || Date.now() < pauseUntil) return;
+    const ready = mode === "daily" ? !!daily : !!rnd;
+    if(!ready) return;
+    const atEnd = l.scrollHeight <= l.clientHeight ? (Date.now() - modeStart > SHORT_LIST_MS)
+                                                   : (l.scrollTop + l.clientHeight >= l.scrollHeight - 2);
+    if(atEnd){
+      pauseUntil = Date.now() + 10000;
+      setTimeout(() => { if(!hover) setMode(mode === "daily" ? "random" : "daily"); }, 8000);
+      return;
+    }
+    l.scrollTop += 1;
+  }, 50);
+}
+
+// 上部の金色のバー：いまどこまで流れたか
+setInterval(() => {
+  const l = $("list"), max = l.scrollHeight - l.clientHeight;
+  $("progress").style.width = (max > 0 ? Math.min(100, l.scrollTop / max * 100) : 0) + "%";
+}, 500);
+
+// 焼き付き対策：5分ごとに数pxずらす
+setInterval(() => {
+  $("wrap").style.transform = `translate(${Math.round(Math.random()*10-5)}px,${Math.round(Math.random()*10-5)}px)`;
+}, 5*60*1000);
+
+showCats(); render(false); load(); setInterval(load, REFRESH);
+</script>
+</body>
+</html>
