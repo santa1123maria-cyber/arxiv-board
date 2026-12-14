@@ -3,8 +3,8 @@ name: arXiv データ更新
 on:
   schedule:
     # arXiv の公開（日本時間14時ごろ、夏時間中は13時ごろ）のあとに取得
-    - cron: "40 5 * * *"     # 日本時間 14:40（データ取得＋ランダム枠の作り直し）
-    - cron: "40 8 * * *"     # 日本時間 17:40（取りこぼし対策：新着だけ）
+    - cron: "40 5 * * *"     # 日本時間 14:40（新着の取得＋ランダム枠の作り直し）
+    - cron: "10 * * * *"     # 毎時10分（新着だけ取得。内容が変わったときだけ保存）
   workflow_dispatch:         # Actions 画面から手動実行もできる
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - name: データを取得
         run: |
-          if [ "${{ github.event.schedule }}" = "40 8 * * *" ]; then
+          if [ "${{ github.event.schedule }}" = "10 * * * *" ]; then
             python fetch.py --daily-only
           else
             python fetch.py
