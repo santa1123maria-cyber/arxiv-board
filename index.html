@@ -52,7 +52,6 @@ header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px 30px
 #catform input{width:340px;background:transparent;border:none;border-bottom:1px solid var(--rule);color:var(--paper);font-family:var(--mono);font-size:15px;padding:6px 2px;outline:none}
 #catform button{background:none;border:1px solid var(--rule);color:var(--paper);font-family:var(--jp);padding:4px 14px;cursor:pointer}
 .rulebar{position:relative;height:1px;background:var(--rule)}
-#progress{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--red);transition:width .3s linear}
 </style>
 <header>
   <div class="mast">
@@ -70,69 +69,75 @@ header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px 30px
     </div>
   </div>
 </header>
-<div class="rulebar"><div id="progress"></div></div>
+<div class="rulebar"></div>
 
 <style>
-#list{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none;transition:opacity .9s ease;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 40px,#000 calc(100% - 90px),transparent 100%);
-          mask-image:linear-gradient(to bottom,transparent 0,#000 40px,#000 calc(100% - 90px),transparent 100%)}
-#list::-webkit-scrollbar{display:none}
-#list.fade{opacity:0}
-.sec{display:flex;align-items:center;gap:18px;font-family:var(--jp);font-size:14px;letter-spacing:.35em;color:var(--dim);padding:46px 0 6px}
-.sec::after{content:"";flex:1;height:1px;background:var(--rule)}
-.sec b{font-family:var(--mono);font-weight:400;letter-spacing:0;color:var(--faint)}
-.pp{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0 34px;padding:34px 0 36px;border-bottom:1px solid var(--rule);max-width:1500px}
-.num{font-family:var(--serif);font-size:64px;line-height:.9;color:rgba(236,228,212,.16);text-align:right;font-variant-numeric:oldstyle-nums}
-.tags{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--faint);letter-spacing:.04em;margin-bottom:12px}
-.tag{display:inline-flex;align-items:center;gap:7px}
+#stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;transition:opacity 1.1s ease}
+#stage.fade{opacity:0}
+.pp{width:100%;max-width:1560px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 40px;align-items:start}
+.num{font-family:var(--serif);font-size:96px;line-height:.85;color:rgba(236,228,212,.16);text-align:right;font-variant-numeric:oldstyle-nums}
+.tags{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:15px;color:var(--faint);letter-spacing:.04em;margin-bottom:18px}
+.tag{display:inline-flex;align-items:center;gap:8px}
 .tag.kind{font-family:var(--jp);letter-spacing:.2em;color:var(--dim)}
-.tag.kind::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.kind::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .tag.new{color:var(--sage)}.tag.cross{color:var(--sky)}.tag.rep{color:var(--sand)}.tag.rnd{color:var(--plum)}
 .tag.yr{color:var(--paper)}
-.pp a.t{display:block;color:var(--paper);text-decoration:none;font-weight:500;font-size:clamp(26px,2.15vw,38px);line-height:1.25;letter-spacing:-.005em;text-wrap:balance;transition:color .3s}
+.pp a.t{display:block;color:var(--paper);text-decoration:none;font-weight:500;font-size:var(--tsize,46px);line-height:1.25;letter-spacing:-.005em;text-wrap:balance;transition:color .3s}
 .pp a.t:hover{color:var(--redl)}
-.au{font-style:italic;font-size:21px;color:var(--dim);margin-top:10px}
-.ab{font-size:19px;line-height:1.65;color:rgba(236,228,212,.66);margin-top:14px;max-width:72ch;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto}
-.pp a.pdf{margin-left:auto;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:#fff;text-decoration:none;background:var(--red);border:1px solid var(--red);padding:3px 12px;border-radius:2px;transition:background .3s}
+.au{font-style:italic;font-size:24px;color:var(--dim);margin-top:16px;line-height:1.5}
+.ab{font-size:var(--asize,26px);line-height:1.7;color:rgba(236,228,212,.8);margin-top:26px;max-width:78ch;hyphens:auto}
+.pp a.pdf{margin-left:auto;font-family:var(--mono);font-size:14px;letter-spacing:.08em;color:#fff;text-decoration:none;background:var(--red);border:1px solid var(--red);padding:4px 14px;border-radius:2px;transition:background .3s}
 .pp a.pdf:hover{background:#cf2a24}
-.msg{font-family:var(--jp);color:var(--dim);font-size:19px;padding:60px 0;line-height:1.9}
+.katex{font-size:1.12em;color:#fff6e0}
+.ab .katex{padding:0 .06em}
+.katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:.2em 0}
+.katex-display>.katex{font-size:1.2em}
+.katex-error{color:var(--dim);font-family:var(--mono);font-size:.8em}
+.msg{font-family:var(--jp);color:var(--dim);font-size:22px;line-height:1.9}
 .msg small{font-family:var(--mono);font-size:12px;color:var(--faint)}
-.pp .katex{font-size:1em}
+#foot{display:flex;justify-content:space-between;align-items:center;padding:12px 0 18px;font-family:var(--mono);font-size:14px;color:var(--faint);letter-spacing:.06em}
+#count b{color:var(--paper);font-weight:500;font-size:18px}
+#hint{font-family:var(--jp);letter-spacing:.1em}
 </style>
-<div id="list"><div class="msg">読み込み中…</div></div>
+<div id="stage"><div class="msg">読み込み中…</div></div>
+<div id="foot"><span id="hint">← → キーで前後・マウスを乗せている間は止まります</span><span id="count"></span></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
 const REFRESH = 30*60*1000;           // 新着は30分ごとに確認
-const SHORT_LIST_MS = 90*1000;        // 画面に収まる短い一覧は90秒で切り替え
+const BASE_MS = 20*1000, PER_CHAR_MS = 45, MAX_MS = 75*1000;   // 1本の表示時間＝20秒＋アブストラクト1字あたり45ミリ秒（最長75秒）
+const FADE_MS = 1100;
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const ok = s => /^[A-Za-z\-]+(\.[A-Za-z\-]+)?$/.test(s);
 const WD = ["日","月","火","水","木","金","土"];
 const ls = { get(k,d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } },
              set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let cats = [];
 let show = ls.get("arxivboard.show", {new:true, cross:true, replace:false});
-let daily = null, rnd = null, pool = null, lastKey = "", mode = "daily", modeStart = Date.now(), switching = false;
-let recent = ls.get("arxivboard.recent", []);   // 最近ランダムで出した論文（なるべく重ならないように）
+let daily = null, rnd = null, pool = null, lastKey = "", mode = "daily";
+let recent = ls.get("arxivboard.recent", []);
+let queue = [], idx = 0, elapsed = 0, dwell = 20000, busy = false, hover = false;
 
 function showCats(){ $("cats").textContent = cats.join(" / "); }
-document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
-  show[b.dataset.t] = !show[b.dataset.t]; ls.set("arxivboard.show", show); if(mode === "daily") render(true);
-});
-document.querySelectorAll(".mode").forEach(b => b.onclick = () => { if(b.dataset.m !== mode) setMode(b.dataset.m); });
-
 const kind = t => t.startsWith("replace") ? "replace" : (t === "cross" ? "cross" : "new");
 const LABEL = {new:["新規","new"], cross:["クロスリスト","cross"], replace:["改訂","rep"], random:["ランダム","rnd"]};
-const SEC = {new:"新　規", cross:"クロスリスト", replace:"改　訂"};
+
+// アブストラクトに混じる文章用の LaTeX（\emph{…} や ~ など）を、数式の外側だけ読みやすくする
+function cleanTeX(str){
+  return (str||"").split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map((seg, i) => i % 2 ? seg :
+    seg.replace(/\\(?:emph|textit|textbf|textrm|textsc|texttt|textsl)\{([^{}]*)\}/g, "$1")
+       .replace(/\\&/g, "&").replace(/\\%/g, "%").replace(/``|''/g, '"').replace(/~/g, "\u00a0").replace(/---/g, "—").replace(/--/g, "–")
+  ).join("");
+}
 
 function card(p, k, i){
   const el = document.createElement("div"); el.className = "pp";
-  const num = document.createElement("div"); num.className = "num"; num.textContent = String(i).padStart(2,"0");
+  const num = document.createElement("div"); num.className = "num"; num.textContent = pad(i);
   const body = document.createElement("div");
   const tags = document.createElement("div"); tags.className = "tags";
   const addTag = (txt, cls) => { const s = document.createElement("span"); s.className = "tag " + (cls||""); s.textContent = txt; tags.append(s); };
@@ -144,54 +149,105 @@ function card(p, k, i){
     const a = document.createElement("a"); a.className = "pdf"; a.textContent = "PDFを開く";
     a.href = p.pdf; a.target = "_blank"; a.rel = "noopener"; tags.append(a);
   }
-  const t = document.createElement("a"); t.className = "t"; t.textContent = p.title; t.target = "_blank"; t.rel = "noopener";
+  const t = document.createElement("a"); t.className = "t"; t.textContent = cleanTeX(p.title); t.target = "_blank"; t.rel = "noopener";
   if(/^https:\/\/arxiv\.org\//.test(p.link)) t.href = p.link;
   const au = document.createElement("div"); au.className = "au";
-  const names = p.authors.split(/,\s*/).filter(Boolean);
-  au.textContent = names.length > 5 ? names.slice(0,5).join(", ") + ` ほか${names.length-5}名` : p.authors;
-  const ab = document.createElement("div"); ab.className = "ab"; ab.textContent = p.abstract;
+  au.textContent = p.authors;
+  const ab = document.createElement("div"); ab.className = "ab"; ab.textContent = cleanTeX(p.abstract);
   body.append(tags, t, au, ab); el.append(num, body); return el;
 }
 
-function render(keepTop){
+// 1画面に収まるように、アブストラクトの文字サイズを自動で調整する（長い場合は小さく）
+function fit(){
+  const st = $("stage"), pp = st.querySelector(".pp"); if(!pp) return;
+  let a = 28, t = 46;
+  const lim = st.clientHeight - 8;
+  for(let i = 0; i < 40; i++){
+    pp.style.setProperty("--asize", a + "px"); pp.style.setProperty("--tsize", t + "px");
+    if(pp.scrollHeight <= lim) break;
+    a = Math.max(15, a - 1); if(i % 3 === 2) t = Math.max(28, t - 2);
+  }
+}
+
+function buildQueue(){
+  const q = [];
+  if(mode === "daily"){
+    if(daily) for(const k of ["new","cross","replace"]) if(show[k]) daily.papers.filter(p => kind(p.type) === k).forEach(p => q.push({p, k}));
+  }else if(rnd){
+    rnd.papers.forEach(p => q.push({p, k:"random"}));
+  }
+  return q;
+}
+
+function header(){
   document.querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
   $("chips").style.display = mode === "daily" ? "" : "none";
   $("next").textContent = mode === "daily" ? "次：ランダム50件" : "次：本日の新着";
-  const list = $("list"); list.innerHTML = "";
-  let n = 0;
-  if(mode === "daily"){
-    if(!daily){ list.innerHTML = `<div class="msg">読み込み中…</div>`; $("day").textContent = ""; return; }
-    const groups = {new:[], cross:[], replace:[]};
-    daily.papers.forEach(p => groups[kind(p.type)].push(p));
-    document.querySelectorAll(".chip").forEach(b => {
-      b.classList.toggle("on", !!show[b.dataset.t]);
-      b.querySelector("span").textContent = groups[b.dataset.t].length;
-    });
+  if(mode === "daily" && daily){
+    const g = {new:0, cross:0, replace:0}; daily.papers.forEach(p => g[kind(p.type)]++);
+    document.querySelectorAll(".chip").forEach(b => { b.classList.toggle("on", !!show[b.dataset.t]); b.querySelector("span").textContent = g[b.dataset.t]; });
     if(daily.date){
       const d = new Date(daily.date + "T12:00:00");
       $("day").textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）公開分` + (daily.stale ? "・本日の公開はまだありません" : "");
       $("day").className = daily.stale ? "stale" : "";
     }
-    for(const k of ["new","cross","replace"]){
-      if(!show[k] || !groups[k].length) continue;
-      const h = document.createElement("div"); h.className = "sec"; h.textContent = SEC[k];
-      const c = document.createElement("b"); c.textContent = groups[k].length; h.append(c); list.append(h);
-      for(const p of groups[k]){ n++; list.append(card(p, k, n)); }
-    }
-    if(!n) list.innerHTML = `<div class="msg">表示する論文がありません。上の「新規／クロスリスト／改訂」で表示する種類を選んでください。</div>`;
-  }else{
-    $("day").className = "";
-    $("day").textContent = rnd ? `過去の論文からランダムに${rnd.papers.length}件` : "";
-    if(!rnd){ list.innerHTML = `<div class="msg">読み込み中…</div>`; return; }
-    for(const p of rnd.papers){ n++; list.append(card(p, "random", n)); }
+  }else if(mode === "random"){
+    $("day").className = ""; $("day").textContent = rnd ? `過去の論文からランダムに${rnd.papers.length}件` : "";
   }
-  if(window.renderMathInElement){
-    try{ renderMathInElement(list, {delimiters:[{left:"$$",right:"$$",display:false},{left:"$",right:"$",display:false}], throwOnError:false}); }catch(e){}
-  }
-  if(!keepTop) list.scrollTop = 0;
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+function showCurrent(){
+  const st = $("stage"); st.innerHTML = "";
+  header();
+  if(!queue.length){
+    st.innerHTML = `<div class="msg">${(mode==="daily" && !daily) ? "読み込み中…" : "表示する論文がありません。上の「新規／クロス／改訂」で表示する種類を選んでください。"}</div>`;
+    $("count").textContent = ""; return;
+  }
+  const {p, k} = queue[idx];
+  st.append(card(p, k, idx + 1));
+  if(window.renderMathInElement){
+    try{ renderMathInElement(st, {delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false},{left:"$",right:"$",display:false}], throwOnError:false, errorColor:"#9a9384", strict:false, macros:{"\\bf":"\\mathbf","\\Z":"\\mathbb{Z}","\\Q":"\\mathbb{Q}","\\R":"\\mathbb{R}","\\C":"\\mathbb{C}","\\F":"\\mathbb{F}","\\N":"\\mathbb{N}"}}); }catch(e){}
+  }
+  fit();
+  elapsed = 0;
+  dwell = Math.min(MAX_MS, BASE_MS + (p.abstract||"").length * PER_CHAR_MS);
+  $("count").innerHTML = `<b>${pad(idx+1)}</b> / ${pad(queue.length)}`;
+}
+
+async function transition(fn){
+  if(busy) return; busy = true;
+  const st = $("stage");
+  st.classList.add("fade"); await sleep(REDUCED ? 0 : FADE_MS);
+  await fn();
+  showCurrent();
+  st.classList.remove("fade");
+  busy = false;
+}
+
+async function ensureRandom(){
+  if(!pool) pool = await getJSON("random.json");
+  if(!pool.papers || !pool.papers.length) throw new Error("ランダムのデータがまだありません");
+  rnd = pickRandom();
+}
+
+async function gotoMode(m){
+  mode = "daily";
+  if(m === "random"){
+    try{ await ensureRandom(); mode = "random"; }
+    catch(e){ $("status").textContent = `ランダム取得失敗 ${hm(new Date())}`; }
+  }
+  queue = buildQueue(); idx = 0;
+  if(!queue.length && mode === "random") { mode = "daily"; queue = buildQueue(); }
+}
+
+function step(d){
+  transition(async () => {
+    idx += d;
+    if(idx >= queue.length){ await gotoMode(mode === "daily" ? "random" : "daily"); idx = 0; }
+    else if(idx < 0){ idx = Math.max(0, queue.length - 1); }
+  });
+}
+
 async function getJSON(name){
   const r = await fetch(`data/${name}?t=${Date.now()}`, {cache:"no-store"});
   if(!r.ok) throw new Error(`${name}: ${r.status}`);
@@ -209,27 +265,18 @@ function pickRandom(){
   return {papers: out};
 }
 
-async function setMode(m){
-  if(switching) return; switching = true;
-  $("list").classList.add("fade"); await sleep(900);
-  if(m === "random"){
-    try{
-      if(!pool) pool = await getJSON("random.json");
-      if(!pool.papers || !pool.papers.length) throw new Error("ランダムのデータがまだありません");
-      rnd = pickRandom();                       // 毎回ちがう50件
-      mode = "random";
-    }catch(e){
-      $("status").textContent = `ランダム取得失敗 ${hm(new Date())}`;
-      mode = "daily";
-    }
-  }else{
-    mode = "daily";
-  }
-  modeStart = Date.now(); pauseUntil = Date.now() + 8000;
-  render(false);
-  $("list").classList.remove("fade");
-  switching = false;
-}
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  show[b.dataset.t] = !show[b.dataset.t]; ls.set("arxivboard.show", show);
+  if(mode === "daily") transition(async () => { queue = buildQueue(); idx = 0; });
+});
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => { if(b.dataset.m !== mode) transition(() => gotoMode(b.dataset.m)); });
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); step(1); }
+  else if(e.key === "ArrowLeft") step(-1);
+});
+$("stage").onmouseenter = () => hover = true;
+$("stage").onmouseleave = () => hover = false;
+window.addEventListener("resize", fit);
 
 async function load(){
   try{
@@ -237,48 +284,30 @@ async function load(){
     cats = nd.cats || cats; showCats();
     const key = nd.date + "|" + nd.papers.length + "|" + nd.stale;
     const changed = key !== lastKey; lastKey = key; daily = nd;
-    if(changed && mode === "daily") render(false);
+    if(changed && mode === "daily" && !busy){ queue = buildQueue(); idx = 0; showCurrent(); }
     $("status").textContent = `確認 ${hm(new Date())}`;
   }catch(e){
     $("status").textContent = `取得失敗 ${hm(new Date())}`;
-    if(!daily && mode === "daily") $("list").innerHTML = `<div class="msg">データを読み込めませんでした。<br>GitHub Actions の初回実行が終わっているか確認してください。30分後に自動で再試行します。<br><small>${String(e.message||e).replace(/[&<>]/g,"")}</small></div>`;
+    if(!daily && mode === "daily") $("stage").innerHTML = `<div class="msg">データを読み込めませんでした。<br>GitHub Actions の初回実行が終わっているか確認してください。30分後に自動で再試行します。<br><small>${String(e.message||e).replace(/[&<>]/g,"")}</small></div>`;
   }
   try{ pool = await getJSON("random.json"); }catch(e){}
 }
 
-// ゆっくり自動スクロール。最後まで行ったら「新着」と「ランダム50」を切り替える
-let hover = false, pauseUntil = Date.now() + 8000;
-$("list").onmouseenter = () => hover = true;
-$("list").onmouseleave = () => hover = false;
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-  setInterval(() => {
-    const l = $("list");
-    if(hover || switching || Date.now() < pauseUntil) return;
-    const ready = mode === "daily" ? !!daily : !!rnd;
-    if(!ready) return;
-    const atEnd = l.scrollHeight <= l.clientHeight ? (Date.now() - modeStart > SHORT_LIST_MS)
-                                                   : (l.scrollTop + l.clientHeight >= l.scrollHeight - 2);
-    if(atEnd){
-      pauseUntil = Date.now() + 10000;
-      setTimeout(() => { if(!hover) setMode(mode === "daily" ? "random" : "daily"); }, 8000);
-      return;
-    }
-    l.scrollTop += 1;
-  }, 50);
-}
-
-// 上部の金色のバー：いまどこまで流れたか
+// 時計：表示時間が過ぎたらフェードして次の論文へ
+let last = Date.now();
 setInterval(() => {
-  const l = $("list"), max = l.scrollHeight - l.clientHeight;
-  $("progress").style.width = (max > 0 ? Math.min(100, l.scrollTop / max * 100) : 0) + "%";
-}, 500);
+  const now = Date.now(), dt = now - last; last = now;
+  if(busy || !queue.length) return;
+  if(!hover) elapsed += dt;
+  if(elapsed >= dwell) step(1);
+}, 200);
 
 // 焼き付き対策：5分ごとに数pxずらす
 setInterval(() => {
   $("wrap").style.transform = `translate(${Math.round(Math.random()*10-5)}px,${Math.round(Math.random()*10-5)}px)`;
 }, 5*60*1000);
 
-showCats(); render(false); load(); setInterval(load, REFRESH);
+showCats(); load(); setInterval(load, REFRESH);
 </script>
 </body>
 </html>
