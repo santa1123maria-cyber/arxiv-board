@@ -86,7 +86,7 @@ header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px 30px
 .pp a.t:hover{color:var(--redl)}
 .au{font-style:italic;font-size:24px;color:var(--dim);margin-top:16px;line-height:1.5}
 .ab{font-size:var(--asize,26px);line-height:1.7;color:rgba(236,228,212,.8);margin-top:26px;max-width:78ch;hyphens:auto}
-.pp a.pdf{margin-left:auto;font-family:var(--mono);font-size:14px;letter-spacing:.08em;color:#fff;text-decoration:none;background:var(--red);border:1px solid var(--red);padding:4px 14px;border-radius:2px;transition:background .3s}
+.pp a.pdf{margin-left:auto;font-family:var(--jp);font-size:24px;font-weight:600;letter-spacing:.12em;color:#fff;text-decoration:none;background:var(--red);border:1px solid var(--red);padding:12px 34px;border-radius:4px;transition:background .3s}
 .pp a.pdf:hover{background:#cf2a24}
 .katex{font-size:1.12em;color:#fff6e0}
 .ab .katex{padding:0 .06em}
@@ -100,12 +100,12 @@ header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px 30px
 #hint{font-family:var(--jp);letter-spacing:.1em}
 </style>
 <div id="stage"><div class="msg">読み込み中…</div></div>
-<div id="foot"><span id="hint">← → キーで前後・マウスを乗せている間は止まります</span><span id="count"></span></div>
+<div id="foot"><span id="hint">← → キーで前後に移動できます</span><span id="count"></span></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
-const REFRESH = 30*60*1000;           // 新着は30分ごとに確認
+const REFRESH = 10*60*1000;           // 新着は10分ごとに確認
 const BASE_MS = 20*1000, PER_CHAR_MS = 45, MAX_MS = 75*1000;   // 1本の表示時間＝20秒＋アブストラクト1字あたり45ミリ秒（最長75秒）
 const FADE_MS = 1100;
 const $ = id => document.getElementById(id);
@@ -121,7 +121,7 @@ let cats = [];
 let show = ls.get("arxivboard.show", {new:true, cross:true, replace:false});
 let daily = null, rnd = null, pool = null, lastKey = "", mode = "daily";
 let recent = ls.get("arxivboard.recent", []);
-let queue = [], idx = 0, elapsed = 0, dwell = 20000, busy = false, hover = false;
+let queue = [], idx = 0, elapsed = 0, dwell = 20000, busy = false;
 
 function showCats(){ $("cats").textContent = cats.join(" / "); }
 const kind = t => t.startsWith("replace") ? "replace" : (t === "cross" ? "cross" : "new");
@@ -274,8 +274,6 @@ document.addEventListener("keydown", e => {
   if(e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); step(1); }
   else if(e.key === "ArrowLeft") step(-1);
 });
-$("stage").onmouseenter = () => hover = true;
-$("stage").onmouseleave = () => hover = false;
 window.addEventListener("resize", fit);
 
 async function load(){
@@ -288,7 +286,7 @@ async function load(){
     $("status").textContent = `確認 ${hm(new Date())}`;
   }catch(e){
     $("status").textContent = `取得失敗 ${hm(new Date())}`;
-    if(!daily && mode === "daily") $("stage").innerHTML = `<div class="msg">データを読み込めませんでした。<br>GitHub Actions の初回実行が終わっているか確認してください。30分後に自動で再試行します。<br><small>${String(e.message||e).replace(/[&<>]/g,"")}</small></div>`;
+    if(!daily && mode === "daily") $("stage").innerHTML = `<div class="msg">データを読み込めませんでした。<br>GitHub Actions の初回実行が終わっているか確認してください。10分後に自動で再試行します。<br><small>${String(e.message||e).replace(/[&<>]/g,"")}</small></div>`;
   }
   try{ pool = await getJSON("random.json"); }catch(e){}
 }
@@ -298,7 +296,7 @@ let last = Date.now();
 setInterval(() => {
   const now = Date.now(), dt = now - last; last = now;
   if(busy || !queue.length) return;
-  if(!hover) elapsed += dt;
+  elapsed += dt;
   if(elapsed >= dwell) step(1);
 }, 200);
 

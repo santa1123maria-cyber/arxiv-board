@@ -151,17 +151,20 @@ def update_daily():
         print("daily: 取得失敗", e)
         return
     if res["papers"]:
-        res.update(stale=False, cats=CATS, fetched=now)
-        save_json("daily.json", res)
+        res.update(stale=False, cats=CATS)
         print(f"daily: {res['date']} {len(res['papers'])}件")
     elif prev and prev.get("cats") == CATS:
         # 土日など公開のない日は前回分を残す
-        prev.update(stale=True, fetched=now)
-        save_json("daily.json", prev)
+        res = dict(prev, stale=True)
         print("daily: 本日の公開なし（前回分を表示）")
     else:
-        res.update(stale=False, cats=CATS, fetched=now)
-        save_json("daily.json", res)
+        res.update(stale=False, cats=CATS)
+    # 内容が前回と同じなら書き込まない（毎時実行しても保存の記録が増えない）
+    if prev and {k: v for k, v in prev.items() if k != "fetched"} == {k: v for k, v in res.items() if k != "fetched"}:
+        print("daily: 変更なし")
+        return
+    res["fetched"] = now
+    save_json("daily.json", res)
 
 
 def api_query(params):
